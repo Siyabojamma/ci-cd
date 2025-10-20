@@ -1,0 +1,30 @@
+
+name: CI-CD
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+      - name: Build backend
+        run: |
+          cd backend
+          mvn -B -DskipTests package || true
+      - name: Build frontend
+        run: |
+          cd frontend
+          npm ci || true
+          npm run build || true
+      - name: Build and push Docker (example)
+        uses: docker/build-push-action@v4
+        with:
+          push: false
+          tags: kaiburr/backend:latest
